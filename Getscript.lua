@@ -1,5 +1,5 @@
--- Загружаем стабильную и оптимизированную версию библиотеки Orion
-local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
+-- Загружаем супер-стабильную библиотеку Rayfield (работает на Delta в 2026)
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu'))()
 
 local player = game:GetService("Players").LocalPlayer
 local runService = game:GetService("RunService")
@@ -17,20 +17,16 @@ local lastBlinkTime = 0
 local isBlinkingNow = false
 local returnPosition = nil
 
--- Создаем главное окно чита
-local Window = OrionLib:MakeWindow({
-    Name = "Dandy's World Premium Hub", 
-    HidePremium = false, 
-    SaveConfig = false, 
-    ConfigFolder = "DandysConfig"
+-- Создаем главное окно
+local Window = Rayfield:CreateWindow({
+   Name = "Dandy's World Premium Hub",
+   LoadingTitle = "Загрузка Premium меню...",
+   LoadingSubtitle = "by murave-arch",
+   ConfigurationSaving = { Enabled = false }
 })
 
--- Создаем вкладку (Иконка заменена на стандартную)
-local Tab = Window:MakeTab({
-    Name = "Главное Меню",
-    Icon = "rbxassetid://4370331070",
-    Premium = false
-})
+-- Создаем вкладку функций
+local Tab = Window:CreateTab("Главное Меню", 4483345998)
 
 -- Функция Wallhack (ESP)
 local function addBoxESP(object, color3)
@@ -73,20 +69,28 @@ runService.PreSimulation:Connect(function()
     end
 end)
 
--- Наш главный физический цикл
+-- Физический цикл Полета, Скорости и Блинка
 runService.Heartbeat:Connect(function()
     if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
         local hrp = player.Character.HumanoidRootPart
         local hum = player.Character:FindFirstChildOfClass("Humanoid")
         
-        -- Спидхак
+        -- Сверхбыстрый Panic Escape от захватов Goob и Scraps
+        if hum.PlatformStand == true and not flying and not isBlinkingNow then
+            hrp.CFrame = hrp.CFrame * CFrame.new(0, 30, 0)
+            flying = true
+            freezeY = hrp.CFrame.Position.Y
+            return
+        end
+
+        -- Логика наземного настраиваемого спидхака
         if speedHackActive then
             hum.WalkSpeed = walkSpeedSetting
         elseif not distractMode then
             hum.WalkSpeed = 16 
         end
 
-        -- Сквозной Полет
+        -- Сквозной Полет по CFrame (Прошивает стены комнат)
         if flying and not isBlinkingNow then
             hrp.Velocity = Vector3.new(0, 0, 0)
             local moveDir = hum.MoveDirection
@@ -109,9 +113,11 @@ runService.Heartbeat:Connect(function()
                     isBlinkingNow = true
                     lastBlinkTime = currentTime
                     returnPosition = hrp.CFrame
+                    
                     local targetBaitPos = targetMonster.CFrame * CFrame.new(0, 0, 55)
                     hrp.CFrame = CFrame.new(targetBaitPos.Position.X, targetMonster.Position.Y, targetBaitPos.Position.Z)
                     task.wait(0.012)
+                    
                     hrp.CFrame = returnPosition
                     isBlinkingNow = false
                 end
@@ -131,11 +137,11 @@ runService.Heartbeat:Connect(function()
     end
 end)
 
--- Переключатели Orion
-Tab:AddToggle({
-    Name = "Включить Полет (FLY)",
-    Default = false,
-    Callback = function(Value)
+-- Переключатели Rayfield UI
+Tab:CreateToggle({
+   Name = "Включить Полет (FLY)",
+   CurrentValue = false,
+   Callback = function(Value)
         flying = Value
         if flying and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
             player.Character.HumanoidRootPart.CFrame = player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 14, 0)
@@ -143,62 +149,58 @@ Tab:AddToggle({
         else
             freezeY = nil
         end
-    end    
+   end,
 })
 
-Tab:AddToggle({
-    Name = "Проход Сквозь Стены (NOCLIP)",
-    Default = false,
-    Callback = function(Value)
+Tab:CreateToggle({
+   Name = "Проход Сквозь Стены (NOCLIP)",
+   CurrentValue = false,
+   Callback = function(Value)
         noclipActive = Value
-    end    
+   end,
 })
 
-Tab:AddToggle({
-    Name = "Циклический Блинк (AGGRO)",
-    Default = false,
-    Callback = function(Value)
+Tab:CreateToggle({
+   Name = "Циклический Блинк (AGGRO)",
+   CurrentValue = false,
+   Callback = function(Value)
         distractMode = Value
         if distractMode then lastBlinkTime = tick() end
-    end    
+   end,
 })
 
-Tab:AddToggle({
-    Name = "Спидхак на Земле (SPEED WALK)",
-    Default = false,
-    Callback = function(Value)
+Tab:CreateToggle({
+   Name = "Спидхак на Земле (SPEED WALK)",
+   CurrentValue = false,
+   Callback = function(Value)
         speedHackActive = Value
         if not speedHackActive and player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
             player.Character.HumanoidRootPart.Parent:FindFirstChildOfClass("Humanoid").WalkSpeed = 16
         end
-    end    
+   end,
 })
 
--- Ползунки скоростей
-Tab:AddSlider({
-    Name = "Скорость Полета (FLY SPD)",
-    Min = 0.5,
-    Max = 5,
-    Default = 1.2,
-    Color = Color3.fromRGB(0, 255, 130),
-    Increment = 0.1,
-    ValueName = "speed",
-    Callback = function(Value)
+-- Удобные ползунки скоростей
+Tab:CreateSlider({
+   Name = "Скорость Полета (FLY SPD)",
+   Info = "Настройка скорости CFrame полета",
+   Min = 0.5,
+   Max = 5,
+   CurrentValue = 1.2,
+   Increment = 0.1,
+   Callback = function(Value)
         flySpeed = Value
-    end    
+   end,
 })
 
-Tab:AddSlider({
-    Name = "Скорость Бега (WALK SPD)",
-    Min = 16,
-    Max = 100,
-    Default = 45,
-    Color = Color3.fromRGB(138, 43, 226),
-    Increment = 1,
-    ValueName = "speed",
-    Callback = function(Value)
+Tab:CreateSlider({
+   Name = "Скорость Бега (WALK SPD)",
+   Info = "Настройка скорости бега по земле",
+   Min = 16,
+   Max = 100,
+   CurrentValue = 45,
+   Increment = 1,
+   Callback = function(Value)
         walkSpeedSetting = Value
-    end    
+   end,
 })
-
-OrionLib:Init()
