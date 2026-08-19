@@ -1,11 +1,10 @@
--- Загружаем профессиональную библиотеку интерфейса Orion
+-- Загружаем стабильную и оптимизированную версию библиотеки Orion
 local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
 
 local player = game:GetService("Players").LocalPlayer
 local runService = game:GetService("RunService")
 local camera = workspace.CurrentCamera
 
--- Наши рабочие настройки физики
 local flySpeed = 1.2
 local walkSpeedSetting = 45
 local flying = false
@@ -18,18 +17,18 @@ local lastBlinkTime = 0
 local isBlinkingNow = false
 local returnPosition = nil
 
--- 1. Создаем главное окно чита
+-- Создаем главное окно чита
 local Window = OrionLib:MakeWindow({
     Name = "Dandy's World Premium Hub", 
     HidePremium = false, 
-    SaveConfig = true, 
+    SaveConfig = false, 
     ConfigFolder = "DandysConfig"
 })
 
--- 2. Создаем вкладку с функциями
+-- Создаем вкладку (Иконка заменена на стандартную)
 local Tab = Window:MakeTab({
     Name = "Главное Меню",
-    Icon = "rbxassetid://4483345998",
+    Icon = "rbxassetid://4370331070",
     Premium = false
 })
 
@@ -132,7 +131,7 @@ runService.Heartbeat:Connect(function()
     end
 end)
 
--- 3. Добавляем красивые неоновые переключатели в Orion меню
+-- Переключатели Orion
 Tab:AddToggle({
     Name = "Включить Полет (FLY)",
     Default = false,
@@ -175,7 +174,7 @@ Tab:AddToggle({
     end    
 })
 
--- 4. Добавляем удобные профессиональные ползунки для регулировки скорости
+-- Ползунки скоростей
 Tab:AddSlider({
     Name = "Скорость Полета (FLY SPD)",
     Min = 0.5,
@@ -202,5 +201,4 @@ Tab:AddSlider({
     end    
 })
 
--- Инициализируем библиотеку
 OrionLib:Init()
